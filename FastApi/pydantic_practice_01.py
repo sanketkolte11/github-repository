@@ -81,7 +81,24 @@ print("-"*20)
 #   age="25"
 # Catch and print ValidationError for the invalid input.
 # TODO: Write your code below.
+from pydantic import BaseModel,Field
 
+class val(BaseModel):
+    name : str
+    age : int = Field(strict=True)
+
+c = val(name="sanket",age=23)
+print(c)
+
+#c1 = val(name="sham",age="25")
+#print(c1)
+'''
+it gives an error because
+pydantic_core._pydantic_core.ValidationError: 1 validation error for val
+age
+  Input should be a valid integer [type=int_type, input_value='25', input_type=str]
+'''
+print("~"*20)
 
 # Q3. Model-Wide Strict Mode
 # Create a model named StrictProduct using ConfigDict(strict=True).
@@ -92,6 +109,27 @@ print("-"*20)
 # Test one input with correct Python types and another with strings
 # for product_id and price. Observe the validation results.
 # TODO: Write your code below.
+from pydantic import BaseModel,ConfigDict,Field
+
+class strictproduct(BaseModel):
+    model_config = ConfigDict(strict=True)
+    product_id :int 
+    price : float 
+    name : str 
+
+p = strictproduct(product_id = 123,price=220.1,name="asda")
+print(p)
+# p1=strictproduct(product_id ="342",price= "23",name="dfew")
+# print(p1)error
+'''pydantic_core._pydantic_core.ValidationError: 2 validation errors for strictproduct
+product_id
+  Input should be a valid integer [type=int_type, input_value='342', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/int_type
+price
+  Input should be a valid number [type=float_type, input_value='23', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/float_type'''
+print("> >"*10)
+
 
 
 # Q4. Required Fields
@@ -101,6 +139,20 @@ print("-"*20)
 # Try creating an object with only course_id.
 # Catch ValidationError and print the number of errors and their details.
 # TODO: Write your code below.
+
+from pydantic import BaseModel,Field,ValidationError
+class coursemodel(BaseModel):
+    course_id : int
+    course_name : str
+
+try:
+    coursemodel(course_id=123)
+except ValidationError as e:
+    print(f"number of error found in case : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']}, type : {i['type']},masg : {i['msg']}")
+
+print("< > "*10)
 
 
 # Q5. Nullable but Required
@@ -114,6 +166,19 @@ print("-"*20)
 # Explain in comments which cases are valid.
 # TODO: Write your code below.
 
+from pydantic import BaseModel
+
+class userprofile(BaseModel):
+    user_id : int
+    middle_name : str | None  #pipe operator uninon operator
+
+# u = userprofile(user_id=123)
+# print(u)# first condition gives an error
+u1 = userprofile(user_id=234,middle_name=None)
+print(u1)
+u2 = userprofile(user_id=679,middle_name="kumar")
+print(u2)
+'''two condition will valid and 1st condition is not valid'''
 
 # Q6. Optional and Non-Nullable
 # Create an Employee model with:
@@ -122,6 +187,19 @@ print("-"*20)
 # Test creating an object without department and with department=None.
 # Observe the difference.
 # TODO: Write your code below.
+
+from pydantic import BaseModel
+
+class Employee(BaseModel):
+   employee_id : int
+   department : str = "IT"
+
+e = Employee(employee_id=3123,department="production")
+print(e)
+# e1 = Employee(employee_id=23,department=None)
+# print(e1)
+'''e1 give errror'''
+print("<-"*30)
 
 
 # Q7. Optional and Nullable
@@ -133,6 +211,19 @@ print("-"*20)
 #   b) None
 #   c) "9876543210"
 # TODO: Write your code below.
+from pydantic import BaseModel
+
+class cust(BaseModel):
+    customer_id : int
+    phone_number : str | None = None
+
+c = cust(customer_id=234)
+print(c)
+c1 = cust(customer_id=34,phone_number=None)
+print(c1)
+c2 = cust(customer_id=342,phone_number="2348347578")
+print(c2)
+print("||"*23)
 
 
 # Q8. Field Description and Required Input
@@ -142,7 +233,16 @@ print("-"*20)
 #   note: str | None, defaulting to None and with a description
 # Create a valid object and print it.
 # TODO: Write your code below.
+from pydantic import BaseModel,Field
 
+class apireq(BaseModel):
+    request_text : str =Field(description="give the text request")
+    user_id : int =Field(...,description="user_id is mendatory")
+    note : str | None =Field(default=None,description="note is not mendatory")
+
+re=apireq(request_text="234",user_id=243)
+print(re)
+print(">- "*30)
 
 # Q9. Default Factory for Lists
 # Create a ShoppingCart model with:
@@ -151,7 +251,21 @@ print("-"*20)
 # Create two carts without supplying items.
 # Add an item to the first cart and prove that the second cart stays empty.
 # TODO: Write your code below.
+from pydantic import BaseModel,Field
 
+class shoppingcart(BaseModel):
+    user_id : int
+    items : list[str] = Field(default_factory=list)
+
+s1 = shoppingcart(user_id=23)
+s2 = shoppingcart(user_id=453)
+print(s1)
+print(s2)
+s1.items.append("tomato")
+print(s1)
+print(s2)
+
+print("-<-"*23)
 
 # Q10. Validation Errors
 # Create a Product model with:
@@ -163,8 +277,20 @@ print("-"*20)
 #   e.error_count()
 #   each error's loc, type, and msg
 # TODO: Write your code below.
+from pydantic import ValidationError,BaseModel
 
+class product(BaseModel):
+    product_id : int
+    name : str
+    price : float
+try:
+    product(product_id="sdf",name=2348,price="234sdf")
+except ValidationError as e:
+    print(f"number of error in that case :{e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i["loc"]}, type : {i["type"]}, masg : {i['msg']}")
 
+print("_"*30)
 # ============================================================
 # MEDIUM LEVEL — QUESTIONS 11 TO 20
 # ============================================================
@@ -177,6 +303,21 @@ print("-"*20)
 # Test one valid and at least three invalid combinations.
 # TODO: Write your code below.
 
+from pydantic import BaseModel,Field,ValidationError
+
+class tranning(BaseModel):
+    experiment : int =Field(gt=0 ,le=5000)
+    batch_size : int = Field(gt=0,multiple_of=8)
+    learning_rate : float = Field(gt=0 ,le=1)
+
+t = tranning(experiment=1,batch_size=16,learning_rate=0.2)
+print(t)
+# t2 = tranning(experiment=9000,batch_size=34,learning_rate=1.3)
+# print(t2)#gives error 
+print("~ | `"*10)
+
+
+
 
 # Q12. Decimal Budget Validation
 # Create a ProjectBudget model with:
@@ -186,7 +327,19 @@ print("-"*20)
 # Test values such as Decimal("12500.50"), Decimal("-10.00"),
 # and Decimal("12345678.999").
 # TODO: Write your code below.
+from pydantic import BaseModel,ValidationError,Field
+from decimal import Decimal
 
+class project(BaseModel):
+    budget : Decimal = Field(gt=0 ,max_digits=9,decimal_places=2)
+
+d = project(budget="12500.50")
+print(d)
+# d1 = project(budget="-10.00")
+# print(d1)
+# d2 = project(budget="12345678.999")
+# print(d2)
+print(" . "*20)
 
 # Q13. Clean Text Using StringConstraints
 # Create an Annotated string type named CleanName.
@@ -197,6 +350,17 @@ print("-"*20)
 #   - Convert text to uppercase.
 # Use it in an Employee model and test "  sanket  " and " A ".
 # TODO: Write your code below.
+from pydantic import StringConstraints,BaseModel
+from typing import Annotated
+
+cleanname = Annotated[str,StringConstraints(strip_whitespace=True,to_upper=True)]
+
+class ann(BaseModel):
+    requ : cleanname = Field(min_length=2,max_length=30)
+
+c = ann(requ=" sanket  ")
+print(c)
+print("> "*20)
 
 
 # Q14. Roll Number Using Regular Expression
@@ -209,6 +373,30 @@ print("-"*20)
 # Use pattern: ^[A-Za-z]{2,5}-\d{3}$
 # Test: "ab-123", "ABCDE-999", "A-12", and "abcdef-123".
 # TODO: Write your code below.
+from pydantic import BaseModel,StringConstraints,ValidationError
+from typing import Annotated
+
+check = Annotated[str , StringConstraints(strip_whitespace=True,pattern="^[A_Za_z]{2,5}-\d{3}$")]
+
+class regr(BaseModel):
+    req : check
+try:
+    j = regr(req="ab=123")
+    print(j)
+    j1 = regr(req="ABCDE-999")
+    print(j1)
+    j2 = regr(req="A-12")
+    print(j2)
+    j3 = regr(req="abcdef-123")
+    print(j3)
+except ValidationError as e:
+  print(f"number of error :{e.error_count()}")
+  for i in e.errors():
+      print(f"field : {i['loc']}, type : {i['type']} , masg : {i['msg']}")
+
+
+print("->- "*20)
+
 
 
 # Q15. List Length and Item Validation
@@ -221,10 +409,32 @@ print("-"*20)
 # Test valid and invalid lists.
 # TODO: Write your code below.
 
+from pydantic import BaseModel,Field,PositiveInt,ValidationError
+from typing import Annotated
+
+probval = Annotated[float , Field(ge=0,le=1)]
+
+class newn(BaseModel):
+    request_id : PositiveInt
+    probabilities : list[probval] = Field(min_length=2,max_length=10)
+
+cd1 = newn(request_id=23,probabilities=[0.23,0.182,0.234])
+
+print(cd1)
+
+try:
+    newn(request_id=-12,probabilities=[12.23])
+except ValidationError as e:
+    print(f"number of errror in case : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']}, masg : {i['msg']}")
+
+
+print("--"*10)
 
 # Q16. Hide a Field from Object Representation
 # Create an APIConfig model with:
-#   app_name: str
+#  app_name: str
 #   secret_key: str, using Field(repr=False)
 # Create an object and print:
 #   the object
@@ -233,6 +443,20 @@ print("-"*20)
 # Write a comment explaining what repr=False changes and what it does not.
 # TODO: Write your code below.
 
+from pydantic import BaseModel,Field
+
+class apiconfig(BaseModel):
+    app_name : str
+    secret_key : str = Field(repr=False)
+
+nk1 = apiconfig(app_name="subway",secret_key="asds")
+print(nk1)
+'''
+repr=False does not shows in  output
+'''
+
+
+print("-\-"*20)
 
 # Q17. Exclude a Field from Serialization
 # Create a LoginResponse model with:
@@ -242,6 +466,28 @@ print("-"*20)
 # Print the object, access_token, model_dump(), and model_dump_json().
 # Explain in a comment why exclude=True is not the same as repr=False.
 # TODO: Write your code below.
+
+from pydantic import Field,BaseModel
+
+class loginresponce(BaseModel):
+    username : str
+    access_token : str = Field(exclude=True)
+    email : str
+
+k = loginresponce(username="rajuu",access_token="asdbad",email="raju123@gmail.com")
+print(k)
+print(k.access_token)
+print(k.model_dump())
+
+print("#-"*20)
+
+# repr=False hides the field when we print the Pydantic object,
+# but the field is still included in model_dump().
+
+# exclude=True hides the field from model_dump() and model_dump_json(),
+# but the field is still visible when we print the object.
+
+# Both fields can still be accessed using the object.attribute.
 
 
 # Q18. Frozen Field
@@ -253,6 +499,17 @@ print("-"*20)
 # Also try changing balance and observe the difference.
 # TODO: Write your code below.
 
+from pydantic import BaseModel,Field
+
+class account(BaseModel):
+    accoount_id : int = Field(frozen=True)
+    balance : float
+
+g = account(accoount_id=234,balance=23.1)
+print(g)
+# g=account(accoount_id =123)
+# print(g)"forzen will work only on object creat time if we change after object creation it will not be edit it gives an error"
+
 
 # Q19. Validate Default Values
 # Create a Server model with:
@@ -261,6 +518,7 @@ print("-"*20)
 # Create an object without passing port and inspect its type.
 # Then change the default port to an invalid value and observe the error.
 # TODO: Write your code below.
+
 
 
 # Q20. Error Analysis with Multiple Constraints
