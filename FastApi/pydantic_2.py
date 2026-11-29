@@ -55,13 +55,104 @@ except ValidationError as e:
         print(f"field : {i['loc']}, masg : {i['msg']}")
 
 
-# print(">-<"*20)
+print(">-<"*20)
+#list senario
+from typing import Annotated
 
-# print("> <"*20)
+from pydantic import BaseModel,PositiveInt,Field,ValidationError
 
-# print("| |"*20)
+probval = Annotated[float , Field(ge=0.0 , le=1.0 , allow_inf_nan=False)]
 
-# print("? ?"*20)
+class checklist(BaseModel):
+    request_id : PositiveInt
+    class_prob : list[probval] = Field(min_length=2 , max_length=10)
+    embeding: list[probval] = Field(min_length= 3, max_length= 6 , repr=False)
+    '''repr is a function in field it should decide the variable is showing or not  when object is printed'''
+
+#valid senario
+n = checklist(request_id=10,class_prob=[0.2,0.3,0.4],embeding=[0.12,0.34,0.23])
+print(n)
+'''if we want to see the embedding variable '''
+print(n.embeding)
+print("-"*20)
+#INVALID SENARIO
+
+try:
+    checklist(request_id=101,class_prob=[1.2,0.32,],embeding=[0.2])
+except ValidationError as e:
+    print(f"number of error in that case : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']}, masg : {i['msg']}")
+
+
+print("> < "*10)
+#strict and Frozen
+'''
+#strict
+English: strict=True means Pydantic will not automatically convert one data type into another. The input must have the correct data type.
+
+Marathi: strict=True केलं की Pydantic आपोआप एका data type ला दुसऱ्या data type मध्ये convert करणार नाही. तुला योग्य data type द्यावाच लागेल.
+#forzen
+
+English: frozen=True means you cannot modify the field value after creating the object.
+
+Marathi: frozen=True म्हणजे एकदा object तयार झाला की त्या field ची value बदलता येणार नाही. म्हणजे एकदा सेट केलं की ते तसंच राहणार.
+
+'''
+
+from pydantic import BaseModel,ValidationError,Field
+
+class checkfrozen(BaseModel):
+    user_id: int  = Field(strict=True,frozen=True)
+    value:int
+# valid senario
+s1 = checkfrozen(user_id=10,value="120")
+print(s1)
+'''
+s1=checkfrozen(user_id=90)
+print(s1)
+#error
+
+Traceback (most recent call last):
+  File "S:\vs_code\github_repository\FastApi\Pydantic_2.py", line 112, in <module>
+    s1=checkfrozen(user_id=90)
+  File "S:\vs_code\.new_env\Lib\site-packages\pydantic\main.py", line 280, in __init__
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+pydantic_core._pydantic_core.ValidationError: 1 validation error for checkfrozen
+value
+  Field required [type=missing, input_value={'user_id': 90}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing'''
+print("~"*20)
+#invalid senario
+try:
+    checkfrozen(user_id="10",value="239")
+except ValidationError as e:
+    print(f"find the number of error : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']} , masg : {i['msg']}")
+
+
+print("| |"*20)
+#exclude 
+'''
+English: exclude=True hides a field from serialized output, but keeps it inside the Pydantic model.
+
+Marathi: Field model मधून delete होत नाही; फक्त output मध्ये दिसत नाही.
+'''
+
+from pydantic import BaseModel,ValidationError,Field
+
+class exc(BaseModel):
+    user_name : str
+    api_key : str = Field(exclude=True)
+
+n = exc(user_name="san",api_key="abc1")
+
+print(n)
+print(n.api_key)
+print(n.model_dump())
+
+print("? ?"*20)
 
 # print("~ "*20)
 
