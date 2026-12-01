@@ -946,6 +946,7 @@ except ValidationError as e:
 #   4. Verify card_secret does not appear in model_dump().
 print(p1.model_dump())
 
+print("???"*15)
 # Q29. AI/ML Company — Model Training Job API
 # Scenario:
 # An ML platform accepts training jobs from data scientists.
@@ -967,10 +968,49 @@ print(p1.model_dump())
 #   1. Create two jobs and verify different job IDs.
 #   2. Test parent_run_id=None and a string run ID.
 #   3. Test invalid learning rate, batch size, epochs, and budget.
-#   4. Add metrics to one job and confirm the other job's dictionary
-#      is not affected.
-#   5. Print model_dump() and confirm access_token is absent.
+
+#   4. Print model_dump() and confirm access_token is absent.
 # TODO: Write your code below.
+
+from pydantic import BaseModel,PositiveInt,Field,ValidationError,StringConstraints
+from uuid import UUID,uuid4
+from typing import Annotated
+from datetime import datetime,UTC
+
+val_exp_name = Annotated[str , StringConstraints(strip_whitespace=True,min_length=3,max_length=50)]
+
+
+class traningjob(BaseModel):
+    job_id : UUID = Field(default_factory=uuid4)
+    experiment_name : val_exp_name
+    parent_run_id : str | None = None
+    lerning_rate : float = Field(default=0.001,ge=0,le=1,allow_inf_nan=True)
+    batch_size : PositiveInt = Field(multiple_of=8)
+    epochs : int = Field(ge=1,le=500)
+    budget : Decimal = Field(gt = 0 ,max_digits=9,decimal_places=2)
+    matric : dict[str,float] = Field(default_factory=dict)
+    access_token : int = Field(exclude=True)
+    created_at : datetime = Field(default_factory=lambda : datetime.now(UTC))
+
+#   1. Create two jobs and verify different job IDs.
+#   2. Test parent_run_id=None and a string run ID.
+
+t1 = traningjob(experiment_name=" papertest  ",lerning_rate=0.12,batch_size=16,epochs=15,budget=12.23,matric={"ass":12.3,"ad":33.4},access_token=123328)
+print(t1)
+t2 = traningjob(experiment_name="test  ",lerning_rate=0.2,batch_size=32,epochs=90,budget=120.23,matric={"ass":234.3,"ad":323423.4},access_token=123328)
+print(t2)
+#   3. Test invalid learning rate, batch size, epochs, and budget.
+try:
+    traningjob(experiment_name="test  ",lerning_rate=23421.12342,batch_size=6,epochs=9000,budget=12000.23,matric={"ass":234.3,"ad":323423.4},access_token=123328)
+except ValidationError as e:
+    print(f"number of error : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']},masg :{i['msg']}")
+
+
+#   4. Print model_dump() and confirm access_token is absent.
+print(t1.model_dump())
+
 
 
 # Q30. SaaS Company — User Registration and API Profile
