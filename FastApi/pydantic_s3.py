@@ -243,6 +243,14 @@ r1 = byt(size="6GB")
 print(r1)
 
 print(r1.size.human_readable())
+
+gb=6000000000
+
+gib = gb / (1024 **3)
+
+print(gib)
+
+
 print("<<<<<>>>>>"*10)
 
 #json
