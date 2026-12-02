@@ -423,7 +423,7 @@ from uuid import UUID, uuid4
 
 class Experimentrun(BaseModel):
     experiment_name: str
-    parent_run_id: str | None
+    parent_run_id: str | None = None
     learning_rate: float = 0.001
     run_id: UUID = Field(default_factory=uuid4)
     metrics: dict[str, float] = Field(default_factory=dict)
@@ -438,3 +438,4 @@ print(run2)
 
 print(run1.run_id != run2.run_id)
 print("-"*30)
+ 
