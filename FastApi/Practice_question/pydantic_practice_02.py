@@ -1,18 +1,4 @@
-"""
-PYDANTIC PRACTICE WORKSHEET
-Topics: Literal, StrEnum, UUID, PastDate, FutureDate, AwareDatetime,
-SecretStr, HttpUrl, EmailStr, FilePath, ByteSize, and Json.
 
-Instructions:
-1. Solve each question by writing your code below its TODO section.
-2. Create at least one valid object and test at least two invalid inputs.
-3. Use try/except ValidationError for invalid inputs.
-4. Do not look for solutions here - this file contains questions only.
-
-Simple Marathi (Vidarbha style):
-प्रत्येक प्रश्न स्वतः सोडवायचा. आधी valid data टाकून बघा,
-मग invalid data देऊन validation error कसा येतो ते तपासा.
-"""
 
 from datetime import datetime
 from enum import StrEnum
@@ -47,6 +33,24 @@ from pydantic import (
 # Then test an invalid role such as "manager".
 # TODO: Write your code below.
 
+from pydantic import BaseModel,ValidationError
+from typing import Literal
+
+class lit(BaseModel):
+    username : str
+    role : Literal["admin","customer","staff"]
+
+#valid senario
+l1 = lit(username="ram",role="admin")
+print(l1)
+
+#invalid senario
+try:
+    lit(username=" shan",role="12vscode")
+except ValidationError as e:
+    print(f"number of error : {e.error_count()}")
+    for i in e.errors():
+        print(f"field :{i['loc']},masg :{i['msg']}")
 
 # Q2. StrEnum - Order Status
 # Create a StrEnum named OrderStatus with:
@@ -59,6 +63,38 @@ from pydantic import (
 # Also test an invalid status.
 # TODO: Write your code below.
 
+#strEnum use with class and it is for string only
+
+from pydantic import BaseModel,ValidationError
+from enum import StrEnum
+
+class orderstatus(StrEnum):
+    PLACED = "placed"
+    SHIPPED = "shipped"
+    DELIVERED = "delivered"
+    CANCELLED = "cancelled"
+
+class order_id(BaseModel):
+    order_id : int
+    status : orderstatus
+#valid senario
+o1 = order_id(order_id=101,status=orderstatus.PLACED)
+print(o1)
+o2  = order_id(order_id=102,status="shipped")
+print(o2)
+
+#invalid senario
+try:
+    order_id(order_id=123,status="ab")
+except ValidationError as e:
+    print(f"number of error found : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']}, masg : {i['msg']}")
+
+
+
+print("> <"*20)
+
 
 # Q3. UUID - Unique Employee ID
 # Create an Employee model with:
@@ -69,6 +105,26 @@ from pydantic import (
 # Explain in a comment why UUID is useful for unique identifiers.
 # TODO: Write your code below.
 
+from pydantic import BaseModel,ValidationError
+from uuid import UUID
+
+class emp(BaseModel):
+    emp_id : UUID
+    name : str
+
+#valid
+e = emp(emp_id="d15782d9-3d8f-4624-a88b-c8e836569df8",name="ram")
+print(e)
+
+#invalid senario
+try:
+    emp(name=2311)
+except ValidationError as e:
+    print(f"number of error :{e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']},masg : {i['msg']}")
+
+print(": - :"*10)
 
 # Q4. PastDate - Date of Birth
 # Create a Student model with:
@@ -77,6 +133,25 @@ from pydantic import (
 # Test a date in the past and a date in the future.
 # TODO: Write your code below.
 
+from pydantic import BaseModel,ValidationError,PastDate
+
+class stu(BaseModel):
+    name : str
+    date_of_birth : PastDate
+
+s1 = stu(name="ram",date_of_birth="2003-11-01")
+print(s1)
+
+#invalid senario
+try:
+    stu(name="sham",date_of_birth="2027-12-21")
+except ValidationError as e:
+    print(f"number of error :{e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']},masg : {i['msg']}")
+
+
+print("~ | "*15)
 
 # Q5. FutureDate - Event Booking
 # Create an Event model with:
@@ -84,6 +159,24 @@ from pydantic import (
 #   event_date: FutureDate
 # Test one future date and one past date.
 # TODO: Write your code below.
+
+from pydantic import BaseModel,ValidationError,FutureDate
+
+class event(BaseModel):
+    event_name : str
+    event_date : FutureDate
+
+#valid
+e1 = event(event_name="wedding",event_date="2028-12-21")
+print(e1)
+#invalid senario
+try:
+    event(event_name="holi_function",event_date="2024-10-20")
+except ValidationError as e:
+    print(f"number of error :{e.error_count()}")
+    for i in e.errors():
+        print(f"filed : {i['loc']},masg : {i["msg"]}")
+ 
 
 
 # ============================================================
@@ -99,7 +192,26 @@ from pydantic import (
 #   b) "2027-03-15T10:30:00" (no timezone)
 # Observe which input is accepted and explain why in a comment.
 # TODO: Write your code below.
+from pydantic import BaseModel,ValidationError,AwareDatetime
 
+class app(BaseModel):
+    patient_name : str
+    appointment_time : AwareDatetime
+
+#valid
+a1 = app(patient_name="kamal",appointment_time="2027-03-15T10:30:00+05:30")
+print(a1)
+#invalid senario
+try:
+ app(patient_name="sam",appointment_time="2027-03-15T10:30:00")
+except ValidationError as e:
+    print(f"number of error :{e.error_count()}")
+    for i in e.errors():
+        print(f"filed : {i['loc']},masg : {i["msg"]}")
+     
+    
+
+print("|  |"*10)
 
 # Q7. SecretStr - Login Credentials
 # Create a Login model with:
@@ -108,6 +220,16 @@ from pydantic import (
 # Print the model and observe how the password is displayed.
 # Then use get_secret_value() to access the original password.
 # TODO: Write your code below.
+from pydantic import BaseModel,ValidationError,SecretStr
+
+class login(BaseModel):
+    username : str
+    password : SecretStr
+
+p1 = login(username="ram",password="234jsdb237snb")
+print(p1)
+print(p1.password.get_secret_value())
+print("? - >"*10)
 
 
 # Q8. HttpUrl and EmailStr - User Profile
@@ -119,7 +241,27 @@ from pydantic import (
 # Test invalid email and website values separately.
 # TODO: Write your code below.
 
+from pydantic import BaseModel,ValidationError,HttpUrl,EmailStr
 
+class userprof(BaseModel):
+    name : str
+    email : EmailStr
+    website : HttpUrl
+
+#valid 
+u1 = userprof(name="ram",email="ram234@gmail.com",website="http://www.google.com")
+
+print(u1)
+
+#invalid senario
+try:
+    userprof(name="kamala",email="kam123.com",website="www.yahoo.com")
+except ValidationError as e:
+    print(f"number of error :{e.error_count()}")
+    for i in e.errors():
+        print(f"filed : {i['loc']},masg : {i["msg"]}")
+
+print(" >><< "*10)
 # Q9. FilePath - Existing File Validation
 # Create a Document model with:
 #   file_path: FilePath
@@ -129,6 +271,23 @@ from pydantic import (
 #      __file__
 # TODO: Write your code below.
 
+from pydantic import BaseModel,ValidationError,FilePath
+
+class doc(BaseModel):
+    file : FilePath
+
+#valid
+f1 = doc(file=r"S:\vs_code\github_repository\FastApi\Practice_question\pydantic_practice_01.py")
+print(f1)
+#invalid
+try:
+ doc(file=r"S:\vs_code\github_repository\FastApi\12")
+except ValidationError as e:
+    print(f"number of error :{e.error_count()}")
+    for i in e.errors():
+        print(f"filed : {i['loc']},masg : {i["msg"]}")
+
+print("! - !"*10)
 
 # Q10. ByteSize - Upload Size
 # Create an Upload model with:
@@ -138,6 +297,19 @@ from pydantic import (
 # Print the parsed size and its human_readable() value.
 # Also print the size in bytes.
 # TODO: Write your code below.
+
+from pydantic import BaseModel,ByteSize
+
+class up(BaseModel):
+    filename : str
+    size : ByteSize
+
+#valid 
+up1 = up(filename="test-01",size="500KB")
+print(up1)
+print(up1.size.human_readable())
+print(up1.size)
+
 
 
 # ============================================================
@@ -155,6 +327,11 @@ from pydantic import (
 # Remember: Json expects JSON input (usually a JSON string), then validates
 # the parsed Python value against the declared type.
 # TODO: Write your code below.
+
+from pydantic import BaseModel,Json
+
+class appconfig(BaseModel):
+    setting : Json
 
 
 # Q12. Combine Multiple Special Types
