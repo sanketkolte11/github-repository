@@ -64,7 +64,7 @@ from pydantic import BaseModel,PositiveInt,Field,ValidationError
 probval = Annotated[float , Field(ge=0.0 , le=1.0 , allow_inf_nan=False)]
 
 class checklist(BaseModel):
-    request_id : PositiveInt
+    request_id : str = Field(default=1,)
     class_prob : list[probval] = Field(min_length=2 , max_length=10)
     embeding: list[probval] = Field(min_length= 3, max_length= 6 , repr=False)
     '''repr is a function in field it should decide the variable is showing or not  when object is printed'''

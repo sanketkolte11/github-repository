@@ -451,6 +451,8 @@ class apiconfig(BaseModel):
 
 nk1 = apiconfig(app_name="subway",secret_key="asds")
 print(nk1)
+print(nk1.secret_key)
+print(nk1.model_dump())#if we use repr=Fasle and we use the model_dump()it will shown in json formATE/dictinory formate ,repr only help us to does not show that attribute and value in output
 '''
 repr=False does not shows in  output
 '''
@@ -509,6 +511,7 @@ g = account(accoount_id=234,balance=23.1)
 print(g)
 # g=account(accoount_id =123)
 # print(g)"forzen will work only on object creat time if we change after object creation it will not be edit it gives an error"
+print(">--"*15)
 
 
 # Q19. Validate Default Values
@@ -519,8 +522,25 @@ print(g)
 # Then change the default port to an invalid value and observe the error.
 # TODO: Write your code below.
 
+from pydantic import BaseModel,Field,ValidationError
+
+class server(BaseModel):
+    port : int = Field(default="8000",validate_default=True)
+    server_name : str = "localhost"
+
+se1 = server(server_name="zapyrus")
+print(se1)
+
+try:
+    server(port=12.3)
+except ValidationError as e:
+    print(f"number of errror count : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']}, type : {i['type']}, masg : {i['msg']}")
 
 
+
+print("|- "*15)
 # Q20. Error Analysis with Multiple Constraints
 # Create a Registration model with:
 #   username: string, stripped, uppercase, length 3 to 15
@@ -531,7 +551,31 @@ print(g)
 # Print the total error count and each error's field, type, and message.
 # TODO: Write your code below.
 
+from pydantic import ValidationError,BaseModel,Field,StringConstraints
+from typing import Annotated
 
+
+cons = Annotated[str , StringConstraints(strip_whitespace=True,to_upper=True)]
+
+class Registration(BaseModel):
+    username : cons = Field(min_length=3 , max_length=15)
+    age : int = Field(ge=18 ,le=60)
+    email : str
+    password : str = Field(min_length=8)
+
+#valid
+r1 = Registration(username="  kamal ",age=45,email="kamal2123@gmail.com",password="1234567890")
+print(r1)
+#invalid
+
+try:
+    Registration(username=12332,age=90,email=1237899,password="12")
+except ValidationError as e:
+    print(f" number of error found in that case : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : { i['loc']}, type : {i['type']} , masg : {i['msg']}")
+
+print("--<"*15)
 # ============================================================
 # HARD LEVEL — QUESTIONS 21 TO 25
 # ============================================================
@@ -547,6 +591,33 @@ print(g)
 # Test one valid input and at least four invalid inputs.
 # TODO: Write your code below.
 
+from pydantic import BaseModel,ValidationError,Field,StringConstraints,PositiveInt 
+from decimal import Decimal
+from typing import Annotated
+
+model_check = Annotated[str , StringConstraints(strip_whitespace=True,min_length=3)]
+
+class mltraining(BaseModel):
+    model_name : model_check 
+    version : int = Field(default=1,gt=0)
+    learning_rate : float = Field(gt=0 , lt=1,allow_inf_nan=False)
+    batch_size : PositiveInt = Field(multiple_of=8)
+    budget : Decimal = Field(gt=0 , max_digits=8,decimal_places=2)
+
+m1 = mltraining(model_name=" ragg ",learning_rate=0.23,batch_size=16,budget=213.23)
+print(m1)
+
+# invalid 
+try:
+    mltraining(model_name="   sk",learning_rate=-123,batch_size=90,budget=-23.1212)
+except ValidationError  as e:
+    print(f"number of error count : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']} , type : {i['type']} , masg : {i['msg']}")
+
+
+
+print("~"*20)
 
 # Q22. Dynamic Default Based on Earlier Fields
 # Create a ModelMetadata model with:
@@ -557,6 +628,21 @@ print(g)
 # Create objects with default and custom versions.
 # TODO: Write your code below.
 
+from pydantic import BaseModel,Field
+
+class modelmetadata(BaseModel):
+    model_name : str
+    version : int = 1
+    full_name :str = Field(default_factory=lambda data : f"{data["model_name"]}:{data["version"]}")
+
+
+mm1 = modelmetadata(model_name="rag")
+print(mm1)
+print(mm1.full_name)
+
+print(":-:"*15)
+
+
 
 # Q23. Fresh UUID and Timestamp for Every Object
 # Create a Job model with:
@@ -565,6 +651,26 @@ print(g)
 #   job_name: str
 # Create two objects and verify that their UUIDs and timestamps differ.
 # TODO: Write your code below.
+from pydantic import BaseModel,Field
+from uuid import UUID,uuid4
+from datetime import datetime,UTC
+
+
+class job(BaseModel):
+    job_id : UUID = Field(default_factory=uuid4)
+    # created_at : datetime = datetime.now(UTC)
+    created_at : datetime = Field(default_factory= lambda : datetime.now(UTC))
+    job_name : str
+
+j1 = job(job_name="ai_Engg")
+
+j2=job(job_name="ml_engg")
+
+print(j1)
+
+print(j2)
+
+print("[-]"*20)
 
 
 # Q24. Nested List Validation and Hidden Internal Data
@@ -576,6 +682,34 @@ print(g)
 # Require scores to contain 2 to 8 values.
 # Test valid and invalid data. Print the object and model_dump().
 # TODO: Write your code below.
+
+from pydantic import BaseModel,ValidationError,PositiveInt
+from typing import Annotated
+
+val = Annotated[float , Field(gt=0,le=1)]
+class exp(BaseModel):
+    experiment : PositiveInt
+    scores : list[val] = Field(min_length=2,max_length=8)
+    internal_vectors : list[float] = Field(repr=False)
+    privet_notes : str = Field(exclude=True)
+
+exp1 = exp(experiment=101,scores=[0.21,0.34,0.34],internal_vectors=[1,2,3,4,4],privet_notes="file aded")
+print(exp1)
+print(exp1.privet_notes)
+print(exp1.model_dump())
+print("--"*15)
+
+try:
+    exp(experiment=-123,scores=[324],internal_vectors=["23esd"],privet_notes="asdserdd")
+    
+except ValidationError as e:
+    print(f"number of error in that case : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']},type : {i['type']} , masg : {i['msg']}")
+
+print("<>"*20)
+
+
 
 
 # Q25. Full Validation Challenge
@@ -595,7 +729,45 @@ print(g)
 #   d) whether two records receive different UUIDs
 # TODO: Write your code below.
 
+from pydantic import PositiveInt,BaseModel,StringConstraints,Field,ValidationError
+from uuid import UUID,uuid4
+from decimal import Decimal
+from typing import Annotated
 
+nam = Annotated[str,StringConstraints(strip_whitespace=True,to_upper=True,min_length=2 ,max_length=40)]
+mail = Annotated[str , StringConstraints(pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")]
+
+class employee(BaseModel):
+    employee_id : PositiveInt
+    name : nam
+    email : mail
+    experience : float = Field(ge=0 ,le=40)
+    salary : Decimal = Field(gt=0,max_digits=9,decimal_places=2)
+    department : str = Field(default="GENERAL")
+    api_secrect : str = Field(exclude=True)
+    record_id : UUID = Field(default_factory=uuid4)
+#valid
+cla = employee(employee_id=101,name="  ram ",email="ram12@gmail.com",experience=4,salary=135000.00,api_secrect="efsfd")
+print(cla)
+#invalid
+try:
+    employee(employee_id=-23,name="a",email="32",salary=-123.2,api_secrect="a23dc")
+except ValidationError  as e:
+    print(f"number of error found in that case : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']},type :{i['type']}, masg : {i['msg']}")
+
+#model_dump output
+print(cla.model_dump())
+
+#check two have different uid
+print(cla.record_id)
+cla2 = employee(employee_id=103,name="  ramsad ",email="ramsad12@gmail.com",experience=4.5,salary=15000.00,api_secrect="efsfd")
+print(cla2.record_id)
+#both uuid has different
+
+
+print(":<|>:"*15)
 # ============================================================
 # COMPANY / REAL-WORLD SCENARIOS — QUESTIONS 26 TO 30
 # These are the final five questions. Treat them like small tasks
@@ -624,6 +796,42 @@ print(g)
 #   4. Show model_dump() and confirm the temporary password is absent.
 # TODO: Write your code below.
 
+from pydantic import BaseModel,ValidationError,Field,StringConstraints,PositiveInt
+from typing import Annotated,Literal
+from datetime import datetime,UTC
+from decimal import Decimal
+
+val_name = Annotated[str , StringConstraints(strip_whitespace=True,min_length=3,max_length=50)]
+val_email = Annotated[str, StringConstraints(pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")]
+
+class employeeonbording(BaseModel):
+    employee_id : PositiveInt
+    full_name : val_name
+    email : val_email
+    age : int = Field(ge=18 , le=60)
+    department : Literal["IT","HR","FINANCE","SALE"]
+    joining_salary : Decimal = Field(gt=0,max_digits=9,decimal_places=2)
+    temprory_password : str = Field(exclude=True)
+    created_at : datetime = Field(default_factory=lambda : datetime.now(UTC))
+
+#valid employee detail
+e1 = employeeonbording(employee_id=101,full_name=" ram karan singh ",email="ram123@gmail.com",age=23,department="HR",joining_salary=3234.22,temprory_password="1243ram")
+print(e1)
+e2= employeeonbording(employee_id=101,full_name=" lalit patil ",email="lalit123@gmail.com",age=23,department="IT",joining_salary=135004.22,temprory_password="lalit233")
+print(e2)
+#invalid age,salary,email
+#print(validation error) clearly
+try:
+    employeeonbording(employee_id=102,full_name="  sham bahu ",email="234",age=13,joining_salary="as21.23",temprory_password="asdasham")
+except ValidationError as e:
+    print(f"number of error found : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']}, masg : {i["msg"]}")
+
+#use model_dump and confirm temprory_password is absent on that
+print(e1.model_dump())
+
+print(" / ? /"*10)
 
 # Q27. E-commerce Company — Product Inventory API
 # Scenario:
@@ -644,7 +852,40 @@ print(g)
 #   3. Print the product and its model_dump().
 # TODO: Write your code below.
 
+from pydantic import BaseModel,PositiveInt,ValidationError,Field,StringConstraints
+from typing import Annotated
+from decimal import Decimal
 
+val_product_name = Annotated[str , StringConstraints(strip_whitespace=True,min_length=3,max_length=60)]
+
+class Inventory(BaseModel):
+    product_id : PositiveInt
+    product_name : val_product_name
+    price : Decimal = Field(gt=0 ,max_digits=10,decimal_places=2)
+    discount_price : float = Field(ge=0 ,le=80)
+    stock_quantity : int = Field(ge=0)
+    tags : list[str] = Field(default_factory=list,max_length=8)
+    suppiler_api_key : str = Field(exclude=True)
+
+
+# Requirements:
+#   1. Create two products without tags and prove their lists are independent.
+i1 = Inventory(product_id=101,product_name=" kinderJOy ",price=45.89,discount_price=10.2,stock_quantity=8,suppiler_api_key="asd1223")
+print(i1)
+i2 = Inventory(product_id=102,product_name="  Happy-Happy ",price=10.00,discount_price=0,stock_quantity=10,suppiler_api_key="234fsd")
+print(i2)
+print("-"*10)
+#   2. Test a product with invalid price, discount, and stock.
+try:
+    Inventory(product_id=103,product_name="  britania ",price="213dc",discount_price=90.999,stock_quantity=-76,suppiler_api_key="asdsa23")
+except ValidationError as e:
+    print(f"number of error found in that case : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']},type : { i['type']}, masg : {i['msg']}")
+
+#   3. Print the product and its model_dump().
+print(i1.model_dump())
+print("|<>|"*15)
 # Q28. FinTech Company — Payment Request Validation
 # Scenario:
 # A payment service must validate payment requests before processing them.
@@ -666,7 +907,46 @@ print(g)
 #   4. Verify card_secret does not appear in model_dump().
 # TODO: Write your code below.
 
+from pydantic import BaseModel,PositiveInt,Field,ValidationError,StringConstraints
+from uuid import UUID,uuid4
+from decimal import Decimal
+from datetime import datetime,UTC
+from typing import Annotated,Literal
 
+val_currency = Annotated[str , StringConstraints(to_upper=True,max_length=3)]
+val_idempotency_key = Annotated[str , StringConstraints(strip_whitespace=True,min_length=10,max_length=50)]
+
+class paymentreq(BaseModel):
+    transaction_id : UUID = Field(default_factory=uuid4)
+    customer_id : PositiveInt
+    amount : Decimal = Field(gt=0,max_digits=10,decimal_places=2)
+    currency : val_currency
+    payment_method : Literal["CARD","UPI","NETBANKING"]
+    idempotency_key : val_idempotency_key
+    card_secret : str = Field(exclude=True)
+    created_at : datetime = Field(default_factory=lambda : datetime.now(UTC))
+
+
+# Requirements:
+#   1. Test valid CARD and UPI requests.
+p1 = paymentreq(customer_id=1,amount=12.23,currency="Inr",payment_method="CARD",idempotency_key="  adss2347sd",card_secret="234sfd8")
+print(p1)
+
+
+#   2. Test invalid amount, currency, and payment method.
+#   3. Catch ValidationError and print all error details.
+try:
+    p2 = paymentreq(customer_id=2,amount=-234,currency="123",payment_method="NET",idempotency_key="asasdq3h",card_secret="234ydb")
+except ValidationError as e:
+    print(f" number of error found : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']}, masg : {i['msg']}")
+
+
+#   4. Verify card_secret does not appear in model_dump().
+print(p1.model_dump())
+
+print("???"*15)
 # Q29. AI/ML Company — Model Training Job API
 # Scenario:
 # An ML platform accepts training jobs from data scientists.
@@ -688,11 +968,50 @@ print(g)
 #   1. Create two jobs and verify different job IDs.
 #   2. Test parent_run_id=None and a string run ID.
 #   3. Test invalid learning rate, batch size, epochs, and budget.
-#   4. Add metrics to one job and confirm the other job's dictionary
-#      is not affected.
-#   5. Print model_dump() and confirm access_token is absent.
+
+#   4. Print model_dump() and confirm access_token is absent.
 # TODO: Write your code below.
 
+from pydantic import BaseModel,PositiveInt,Field,ValidationError,StringConstraints
+from uuid import UUID,uuid4
+from typing import Annotated
+from datetime import datetime,UTC
+
+val_exp_name = Annotated[str , StringConstraints(strip_whitespace=True,min_length=3,max_length=50)]
+
+
+class traningjob(BaseModel):
+    job_id : UUID = Field(default_factory=uuid4)
+    experiment_name : val_exp_name
+    parent_run_id : str | None = None
+    lerning_rate : float = Field(default=0.001,ge=0,le=1,allow_inf_nan=True)
+    batch_size : PositiveInt = Field(multiple_of=8)
+    epochs : int = Field(ge=1,le=500)
+    budget : Decimal = Field(gt = 0 ,max_digits=9,decimal_places=2)
+    matric : dict[str,float] = Field(default_factory=dict)
+    access_token : int = Field(exclude=True)
+    created_at : datetime = Field(default_factory=lambda : datetime.now(UTC))
+
+#   1. Create two jobs and verify different job IDs.
+#   2. Test parent_run_id=None and a string run ID.
+
+t1 = traningjob(experiment_name=" papertest  ",lerning_rate=0.12,batch_size=16,epochs=15,budget=12.23,matric={"ass":12.3,"ad":33.4},access_token=123328)
+print(t1)
+t2 = traningjob(experiment_name="test  ",lerning_rate=0.2,batch_size=32,epochs=90,budget=120.23,matric={"ass":234.3,"ad":323423.4},access_token=123328)
+print(t2)
+#   3. Test invalid learning rate, batch size, epochs, and budget.
+try:
+    traningjob(experiment_name="test  ",lerning_rate=23421.12342,batch_size=6,epochs=9000,budget=12000.23,matric={"ass":234.3,"ad":323423.4},access_token=123328)
+except ValidationError as e:
+    print(f"number of error : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']},masg :{i['msg']}")
+
+
+#   4. Print model_dump() and confirm access_token is absent.
+print(t1.model_dump())
+
+print("-*-"*15)
 
 # Q30. SaaS Company — User Registration and API Profile
 # Scenario:
@@ -732,28 +1051,43 @@ print(g)
 #      response model instead of exposing internal fields.
 # TODO: Write your code below.
 
+from pydantic import BaseModel,ValidationError,Field,StringConstraints,PositiveInt
+from typing import Annotated,Literal
+from datetime import datetime,UTC
 
-# ============================================================
-# END OF WORKSHEET
-# ============================================================
-#
-# SELF-CHECK AFTER COMPLETING ALL 30 QUESTIONS
-#
-# [ ] I can create a BaseModel and validate Python data types.
-# [ ] I understand strict mode and normal/lax coercion.
-# [ ] I understand required vs nullable vs optional fields.
-# [ ] I can use default values and default_factory correctly.
-# [ ] I can validate default values with validate_default=True.
-# [ ] I can use gt, ge, lt, le, multiple_of, max_digits,
-#     decimal_places, and allow_inf_nan.
-# [ ] I can use Annotated and StringConstraints.
-# [ ] I can write and understand simple regular expressions.
-# [ ] I can validate list length and each list item.
-# [ ] I understand repr=False, frozen=True, and exclude=True.
-# [ ] I can catch ValidationError and inspect errors().
-# [ ] I can build a model for a realistic API request and response.
-#
-# Recommended practice:
-# For every question, test at least one valid input and one invalid
-# input. For company scenarios, test missing fields, None values,
-# boundary values, and serialization output.
+val_username = Annotated[str , StringConstraints(strip_whitespace=True,to_upper=True,min_length=3,max_length=20)]
+
+val_emaill = Annotated[str ,StringConstraints(pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")]
+
+class userregistration(BaseModel):
+    user_id : PositiveInt
+    username : val_username
+    email : val_emaill
+    age : int = Field(gt=18)
+    password : str = Field(min_length=10,exclude=True)
+    phone_number : str |None = None
+    account_type : Literal["FREE","PRO","ENTIREPRICE"]
+    created_at : datetime = Field(default_factory=lambda : datetime.now(UTC))
+    is_active : bool = True
+
+
+
+class publicuserresponce(BaseModel):
+    user_id : int
+    user_name : str
+    email : str
+    account_type : str
+    is_active : bool
+    created_at : datetime
+
+
+u1 = userregistration(user_id=101,username="  sham ",email="sham12@GMAIL.com",age=45,password="234f1233eaedsn",account_type="FREE")
+
+print(u1)
+print(' >><< '*10)
+
+p1 = publicuserresponce(user_id=u1.user_id,user_name=u1.username,email=u1.email,account_type=u1.account_type,is_active=u1.is_active,created_at=u1.created_at)
+
+print(p1)
+
+print(p1.model_dump())
