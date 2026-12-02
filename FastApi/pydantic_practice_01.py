@@ -1011,7 +1011,7 @@ except ValidationError as e:
 #   4. Print model_dump() and confirm access_token is absent.
 print(t1.model_dump())
 
-
+print("-*-"*15)
 
 # Q30. SaaS Company — User Registration and API Profile
 # Scenario:
@@ -1051,28 +1051,43 @@ print(t1.model_dump())
 #      response model instead of exposing internal fields.
 # TODO: Write your code below.
 
+from pydantic import BaseModel,ValidationError,Field,StringConstraints,PositiveInt
+from typing import Annotated,Literal
+from datetime import datetime,UTC
 
-# ============================================================
-# END OF WORKSHEET
-# ============================================================
-#
-# SELF-CHECK AFTER COMPLETING ALL 30 QUESTIONS
-#
-# [ ] I can create a BaseModel and validate Python data types.
-# [ ] I understand strict mode and normal/lax coercion.
-# [ ] I understand required vs nullable vs optional fields.
-# [ ] I can use default values and default_factory correctly.
-# [ ] I can validate default values with validate_default=True.
-# [ ] I can use gt, ge, lt, le, multiple_of, max_digits,
-#     decimal_places, and allow_inf_nan.
-# [ ] I can use Annotated and StringConstraints.
-# [ ] I can write and understand simple regular expressions.
-# [ ] I can validate list length and each list item.
-# [ ] I understand repr=False, frozen=True, and exclude=True.
-# [ ] I can catch ValidationError and inspect errors().
-# [ ] I can build a model for a realistic API request and response.
-#
-# Recommended practice:
-# For every question, test at least one valid input and one invalid
-# input. For company scenarios, test missing fields, None values,
-# boundary values, and serialization output.
+val_username = Annotated[str , StringConstraints(strip_whitespace=True,to_upper=True,min_length=3,max_length=20)]
+
+val_emaill = Annotated[str ,StringConstraints(pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")]
+
+class userregistration(BaseModel):
+    user_id : PositiveInt
+    username : val_username
+    email : val_emaill
+    age : int = Field(gt=18)
+    password : str = Field(min_length=10,exclude=True)
+    phone_number : str |None = None
+    account_type : Literal["FREE","PRO","ENTIREPRICE"]
+    created_at : datetime = Field(default_factory=lambda : datetime.now(UTC))
+    is_active : bool = True
+
+
+
+class publicuserresponce(BaseModel):
+    user_id : int
+    user_name : str
+    email : str
+    account_type : str
+    is_active : bool
+    created_at : datetime
+
+
+u1 = userregistration(user_id=101,username="  sham ",email="sham12@GMAIL.com",age=45,password="234f1233eaedsn",account_type="FREE")
+
+print(u1)
+print(' >><< '*10)
+
+p1 = publicuserresponce(user_id=u1.user_id,user_name=u1.username,email=u1.email,account_type=u1.account_type,is_active=u1.is_active,created_at=u1.created_at)
+
+print(p1)
+
+print(p1.model_dump())
