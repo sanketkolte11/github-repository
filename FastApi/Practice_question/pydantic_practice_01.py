@@ -194,7 +194,7 @@ class Employee(BaseModel):
    employee_id : int
    department : str = "IT"
 
-e = Employee(employee_id=3123,department="production")
+e = Employee(employee_id=3123)
 print(e)
 # e1 = Employee(employee_id=23,department=None)
 # print(e1)
@@ -651,24 +651,6 @@ print(":-:"*15)
 #   job_name: str
 # Create two objects and verify that their UUIDs and timestamps differ.
 # TODO: Write your code below.
-from pydantic import BaseModel,Field
-from uuid import UUID,uuid4
-from datetime import datetime,UTC
-
-
-class job(BaseModel):
-    job_id : UUID = Field(default_factory=uuid4)
-    # created_at : datetime = datetime.now(UTC)
-    created_at : datetime = Field(default_factory= lambda : datetime.now(UTC))
-    job_name : str
-
-j1 = job(job_name="ai_Engg")
-
-j2=job(job_name="ml_engg")
-
-print(j1)
-
-print(j2)
 
 print("[-]"*20)
 

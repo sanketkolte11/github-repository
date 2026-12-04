@@ -310,6 +310,7 @@ print(up1)
 print(up1.size.human_readable())
 print(up1.size)
 
+print("|_|"*20)
 
 
 # ============================================================
@@ -328,10 +329,23 @@ print(up1.size)
 # the parsed Python value against the declared type.
 # TODO: Write your code below.
 
-from pydantic import BaseModel,Json
+from pydantic import BaseModel,Json,ValidationError
 
 class appconfig(BaseModel):
-    setting : Json
+    setting : Json[dict[str,int]]
+
+k='{"retries": 3, "timeout": 30, "workers": 4}'
+k1 = appconfig(setting= k)
+print(k)
+#invalid senario
+try:
+    appconfig(setting='{"retries":3,"time":10.20}')
+except ValidationError as e:
+    print(f"number of error : {e.error_count()}")
+    for i in e.errors():
+        print(f"field : {i['loc']},masg : {i['msg']}")
+
+
 
 
 # Q12. Combine Multiple Special Types
