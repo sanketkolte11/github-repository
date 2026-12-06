@@ -159,7 +159,7 @@ student = stud_adapt.validate_json(read)#serialize the data
 print(student)
 print("123"*10)
 #extract useing for loop
-for i in student:
+for i in student:mode
     print(f"name : {i.name} , couser : {i.course}")
 
 print("| _ |"*20)
@@ -199,3 +199,5 @@ print(o)
 
 print(o.model_dump())
 print(o.model_dump(exclude={"item":{"__all__":{"internal_price"}}}))
+
+marks = 

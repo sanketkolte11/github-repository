@@ -661,10 +661,10 @@ class studentrecord(BaseModel):
     fees_paid : bool
 
 read1 = Path(r'S:\vs_code\github_repository\FastApi\data\question_data.json').read_text()
-#print(read1)
+print(read1)
 
-adda = TypeAdapter(list[studentrecord])
-new=adda.validate_json(read1)
+a1 = TypeAdapter(list[studentrecord])
+new=a1.validate_json(read1)
 
 print(new)
 
@@ -675,3 +675,14 @@ for i in new:
     print(f"name : {i.name} , gpa :{i.GPA}")
 
 print("--"*10)
+
+mark11=studentrecord(id="4c7b4c43-c863-4855-abc0-3657c078ce23",
+name= "Mark Smith",date_of_birth="1996-02-10",GPA= "2.5",course=None,fees_paid = True)
+
+print(mark11.model_dump(mode="json",exclude_none=True))
+
+
+#  5. Export the entire `students` list back into a formatted JSON string using `adapter.dump_json(students, indent=2).decode()
+
+stu = a1.dump_json(read1,indent=2).decode()
+print(stu)
