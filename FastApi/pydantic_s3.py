@@ -272,3 +272,32 @@ except ValidationError as e:
     for i in e.errors():
         print(f"field : {i['loc']}, masg : {i['msg']}")
 
+raw_records = [
+    {"name": "  ram patil  ", "score": 82},
+    {"name": "SHYAM JOSHI ", "score": 45},
+    {"name": "  geeta rao", "score": 91},
+    {"name": "arjun ", "score": 59},
+]
+
+'''1.Using a list comprehension (or dictionary comprehension inside a list comprehension), build passed_students containing only students with score >= 60, where each "name" is stripped of extra whitespace and converted to Title Case ("Ram Patil").'''
+
+
+
+'''2.Write a function average_score(records: list[dict]) -> float that returns the average score of a list of records, and safely handles an empty list [] using try / except ZeroDivisionError (returning 0.0).'''
+
+def average_score(record : list[dict]) -> float:
+    try:
+        t= sum(student["score"] for student in record )
+        avg = t /len(record)
+        print(avg)
+    except ZeroDivisionError as e:
+        print(e)
+
+
+
+
+
+'''3.Print passed_students, average_score(passed_students), and average_score([]).'''
+
+average_score(raw_records)
+average_score([])
