@@ -1,5 +1,9 @@
+
+
 from pydantic import BaseModel,Field,ValidationError
 from decimal import Decimal
+
+ 
  
 class tranningmodel(BaseModel):
     id : int = Field(gt=0 , le = 1000)
@@ -157,3 +161,96 @@ print("? ?"*20)
 # print("~ "*20)
 
 # print("*  *"*20)
+
+#1. Create `UserSignup(username, password, confirm_password)` using `@field_validator` (password length `>= 8` and contains a digit) and `@model_validator(mode='after')` (matching passwords).
+
+from pydantic import BaseModel, field_validator, model_validator
+
+class UserSignup(BaseModel):
+    username: str
+    password: str
+    confirm_password: str
+
+    @field_validator('password')
+    @classmethod
+    def validate_password(cls, v):
+        if len(v) < 8:
+            raise ValueError("Password must be at least 8 characters")
+
+        if not any(char.isdigit() for char in v):
+            raise ValueError("Password must contain a digit")
+
+        return v
+
+    @model_validator(mode='after')
+    def match_passwords(self):
+        if self.password != self.confirm_password:
+            raise ValueError("Passwords do not match")
+
+        return self
+
+
+user = UserSignup(
+    username="ram",
+    password="ram@987",
+    confirm_password="ram@987"
+)
+
+print(user)
+print("><"*30)
+#2. Build a reusable `CleanTagList = Annotated[list[str], BeforeValidator(...)]` that splits a comma-separated string into lowercase, stripped, deduplicated tags.
+
+
+from typing import Annotated
+from pydantic import BaseModel, BeforeValidator
+
+def clean_tags(v):
+    if isinstance(v, str):
+        tags = v.split(",")
+
+        tags = [tag.strip().lower() for tag in tags]
+
+        return list(dict.fromkeys(tags))
+
+    return v
+
+
+CleanTagList = Annotated[
+    list[str],
+    BeforeValidator(clean_tags)
+]
+
+
+class Product(BaseModel):
+    tags: CleanTagList
+
+
+p = Product(tags=" Python, AI, python, ML, AI ")
+
+print(p)
+print(">>"*20)
+#3. Create `PredictionLog(label: str, confidence: float | None = None)` with `@field_serializer('confidence', when_used='json-unless-none')` rounding to 3 decimals.
+from pydantic import BaseModel, field_serializer,SecretStr,model_validator,SerializationInfo,model_serializer
+
+class PredictionLog(BaseModel):
+    label: str
+    confidence: float | None = None
+
+    @field_serializer(
+        'confidence',
+        when_used='json-unless-none'
+    )
+    def round_confidence(self, v):
+        return round(v, 3)
+
+
+p = PredictionLog(
+    label="Positive",
+    confidence=0.987654
+)
+
+print(p.model_dump())
+print(p.model_dump(mode='json'))
+print(p.model_dump_json())
+
+print(">->"*20)
